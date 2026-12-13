@@ -30,20 +30,28 @@ function MenuIcon({ open }: { open: boolean }) {
   );
 }
 
-export default function Navbar({
-  locale,
-  links,
-  cta,
-  trialHref,
-}: {
+type NavbarProps = {
   locale: string;
   links: NavLink[];
   cta: string;
   trialHref: string;
-}) {
+};
+
+export default function Navbar(props: NavbarProps) {
+  const pathname = usePathname();
+
+  return <NavbarForPath key={pathname} pathname={pathname} {...props} />;
+}
+
+function NavbarForPath({
+  locale,
+  links,
+  cta,
+  trialHref,
+  pathname,
+}: NavbarProps & { pathname: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -51,8 +59,6 @@ export default function Navbar({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => setOpen(false), [pathname]);
 
   return (
     <header
